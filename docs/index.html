@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Five synthetic experiments in camera geometry, abstention and uncertainty for meal measurement.">
+  <title>Plate Metrology · Portion evaluation</title>
+  <link rel="icon" href="plate.svg">
+  <link rel="stylesheet" href="instrument.css">
+  <script defer src="instrument.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand"><img src="plate.svg" width="38" height="38" alt="">Plate Metrology</div>
+    <div class="utility">
+      <a href="#method" id="methodLink">Method</a>
+      <button id="theme" aria-label="Use dark theme" title="Use dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="moon" d="M20 15.6A9 9 0 0 1 8.4 4a9 9 0 1 0 11.6 11.6Z"/><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="Experiments">
+    <button data-mode="transfer" aria-pressed="true">Camera tilt</button>
+    <button data-mode="lids" aria-pressed="false">Opaque lids</button>
+    <button data-mode="screening" aria-pressed="false">Empty tables</button>
+    <button data-mode="intervals" aria-pressed="false">Calibration</button>
+    <button data-mode="capture" aria-pressed="false">Capture cost</button>
+  </nav>
+  <p id="loading" role="status">Loading synthetic measurements…</p>
+  <noscript>Enable JavaScript to explore the curves or open the <a href="series.json">synthetic data</a>.</noscript>
+  <article hidden id="bench">
+    <div class="intro">
+      <div>
+        <p class="kicker" id="context"></p>
+        <h1 id="heading"></h1>
+        <p id="question"></p>
+      </div>
+      <svg id="drawing" viewBox="0 0 230 114" aria-hidden="true"></svg>
+    </div>
+    <div class="experiment">
+      <div class="figure">
+        <div class="axis" id="vertical"></div>
+        <svg id="plot" role="img" aria-labelledby="plotTitle plotDesc"></svg>
+        <div id="horizontal" class="axis"></div>
+        <div id="legend"></div>
+      </div>
+      <div class="inspector">
+        <div class="control">
+          <div class="between"><label for="dial" id="dialLabel"></label><output id="reading" for="dial"></output></div>
+          <input type="range" id="dial">
+          <div class="between ends"><span id="min"></span><span id="max"></span></div>
+          <div id="groupRow" hidden><label for="group" id="groupLabel"></label><select id="group"></select></div>
+        </div>
+        <div id="results" aria-live="polite" aria-atomic="true">
+          <div id="headline"></div>
+          <div id="metric"></div>
+          <p id="finding"></p>
+        </div>
+        <button id="reset">Reset experiment</button>
+      </div>
+    </div>
+    <details id="method">
+      <summary>How this works</summary>
+      <div class="notes"><p id="explain"></p><p id="caution"></p></div>
+    </details>
+    <details id="table">
+      <summary>Measurements</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Synthetic values"><table><caption id="caption"></caption><thead></thead><tbody></tbody></table></div>
+    </details>
+    <footer>
+      <p>Synthetic examples only. No field measurements.</p>
+      <a href="series.json" download="series.json">Download all data ↓</a>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

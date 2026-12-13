@@ -1,0 +1,180 @@
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --panel: #f5f6f8;
+  --ink: #13263b;
+  --title: #022851;
+  --quiet: #455c74;
+  --divider: #cdd6e0;
+  --grid: #e4e9ee;
+  --trace: #033266;
+  --reference: #497082;
+  --cursor: #946400;
+  --accent: #ffbf00;
+  --focus: #1d4776;
+  --on-accent: #022851;
+  --selection: #e8edf3;
+  --shade: #0332660c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #000;
+  --panel: #191919;
+  --ink: #f1f1f1;
+  --title: #fff;
+  --quiet: #bcbcbc;
+  --divider: #4c4c4c;
+  --grid: #333;
+  --trace: #ffbf00;
+  --reference: #b3c1d1;
+  --cursor: #ffbf00;
+  --focus: #ffbf00;
+  --selection: #333;
+  --shade: #ffbf0010;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font: inherit; color: inherit; cursor: pointer }
+button { border: 0; background: none; padding: 0; min-height: 44px }
+svg { display: block; overflow: visible }
+a { color: var(--trace); text-underline-offset: 4px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px }
+p, h1 { margin: 0 }
+.wrap { width: min(1136px, 91%); margin: auto }
+header { border-bottom: 1px solid var(--divider) }
+.mast, .brand, .utility, .intro, nav, .between, #groupRow, footer, #legend, .key { display: flex; align-items: center }
+.mast, .intro, .between, #groupRow, footer { justify-content: space-between }
+.mast { height: 74px }
+.brand { gap: 12px; color: var(--title); font-weight: 680; font-size: 22px; letter-spacing: -.65px }
+.utility { gap: 23px; font-size: 14px; font-weight: 550 }
+.utility a { text-decoration: none; padding: 12px 0 }
+.utility a:hover, #reset:hover { text-decoration: underline }
+#theme { width: 44px; display: grid; place-items: center; border-radius: 50% }
+#theme:hover { background: var(--panel) }
+#theme svg { width: 21px; fill: none; stroke: var(--title); stroke-width: 1.75; stroke-linecap: round }
+#sun, [data-theme=dark] #moon { display: none }
+[data-theme=dark] #sun { display: block }
+nav { gap: clamp(18px, 3.8vw, 54px); border-bottom: 1px solid var(--divider) }
+nav button { color: var(--quiet); font-weight: 520; font-size: 15px; min-height: 60px; position: relative }
+nav button:hover, nav [aria-pressed=true] { color: var(--title) }
+nav [aria-pressed=true] { font-weight: 680 }
+nav button::after {
+  content: ""; position: absolute; inset: auto 0 -1px; height: 4px;
+  background: var(--accent); transform: scaleX(0); transition: transform .16s ease-out;
+}
+nav [aria-pressed=true]::after { transform: scaleX(1) }
+#loading { margin: 48px 0 }
+.intro { padding: 36px 0 32px; gap: 30px }
+.kicker, .axis { font-size: 13px; font-weight: 600; color: var(--quiet) }
+.kicker { text-transform: uppercase; font-size: 11px; letter-spacing: 1.55px; margin-bottom: 8px }
+h1 { font-size: clamp(32px, 3.4vw, 46px); font-weight: 670; letter-spacing: -.045em; line-height: 1.1; color: var(--title) }
+#question { max-width: 710px; margin-top: 11px; font-size: 17px; color: var(--quiet); text-wrap: pretty }
+#drawing { width: 215px; flex: 0 0 auto; margin-right: 3%; stroke: var(--trace); stroke-width: 1.7; fill: none; stroke-linejoin: round; stroke-linecap: round }
+#drawing .aux { stroke: var(--reference); stroke-width: 1.2 }
+#drawing .bright { stroke: var(--cursor); stroke-width: 2 }
+#drawing text { fill: var(--quiet); stroke: none; font-size: 12px; font-weight: 600 }
+.experiment { display: grid; grid-template-columns: minmax(0, 1fr) 338px; border-block: 1px solid var(--divider) }
+.figure { padding: 25px 40px 26px 0; align-self: center; min-width: 0 }
+#plot { width: 100%; height: 282px; margin-top: 6px; touch-action: pan-y; cursor: crosshair }
+#plot text { fill: var(--quiet); font-size: 12px }
+#plot .grid { stroke: var(--grid) }
+#plot .base { stroke: var(--divider); stroke-width: 1.3 }
+#plot .area { fill: var(--shade) }
+#plot .series, #plot .ref { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke: var(--trace) }
+#plot .ref { stroke: var(--reference); stroke-dasharray: 6 6; stroke-width: 2.2 }
+#plot .guide { stroke: var(--cursor); stroke-dasharray: 3 4; stroke-width: 1.5 }
+#plot .point { fill: var(--accent); stroke: var(--title); stroke-width: 2 }
+#plot .second { fill: var(--paper); stroke: var(--reference); stroke-width: 2.5 }
+#plot .label { fill: var(--title); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; font-weight: 650; font-size: 14px }
+#horizontal { text-align: center }
+#legend { gap: 12px 24px; flex-wrap: wrap; justify-content: center; font-size: 14px; padding-top: 20px }
+.key { gap: 8px }
+.key::before { content: ""; width: 22px; border-top: 3px solid var(--trace) }
+.key + .key::before { border-top: 2px dashed var(--reference) }
+.inspector { display: flex; flex-direction: column; background: var(--panel); padding: 26px 28px 14px }
+.control { border-bottom: 1px solid var(--divider); padding-bottom: 19px }
+label, #metric { font-size: 15px; font-weight: 610; color: var(--title) }
+output { font-size: 20px; font-weight: 610; color: var(--title) }
+#dial { appearance: none; width: 100%; background: none; margin: 0; height: 44px; vertical-align: middle; accent-color: var(--trace) }
+#dial::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--reference) }
+#dial::-webkit-slider-thumb { appearance: none; height: 21px; width: 21px; margin-top: -9px; border-radius: 50%; border: 2px solid var(--title); background: var(--accent) }
+#dial::-moz-range-track { height: 4px; background: var(--reference) }
+#dial::-moz-range-thumb { border-radius: 50%; border: 2px solid var(--title); background: var(--accent); height: 18px; width: 18px }
+.ends { color: var(--quiet); font-size: 13px; margin-top: -4px }
+#groupRow { margin-top: 12px }
+select { background: var(--paper); font-size: 15px; border: 1px solid var(--reference); border-radius: 6px; min-height: 44px; padding: 0 10px }
+#headline { color: var(--title); font-size: clamp(42px, 4vw, 56px); line-height: 1.1; font-weight: 620; letter-spacing: -.045em; margin: 20px 0 4px }
+#finding, .notes { color: var(--quiet); font-size: 15px; line-height: 1.55 }
+#finding { margin: 10px 0 }
+#reset { font-size: 14px; color: var(--trace); font-weight: 550; margin-top: auto; align-self: flex-start }
+details { border-bottom: 1px solid var(--divider) }
+summary { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; font-weight: 580; color: var(--title); cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; font-size: 22px; line-height: 1; font-weight: 400 }
+details[open] summary::after { content: "−" }
+.notes { display: grid; grid-template-columns: repeat(2,1fr); gap: 5%; padding-bottom: 24px }
+.scroll { max-height: 340px; overflow: auto; margin: 6px 0 22px }
+table { width: 100%; border-collapse: collapse; font-size: 14px }
+caption { text-align: left; color: var(--quiet); margin-bottom: 12px }
+th, td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--divider) }
+th { position: sticky; top: 0; color: var(--title); background: var(--panel) }
+th:first-child, td:first-child { text-align: left }
+tr[aria-current=true] { background: var(--selection); font-weight: 650 }
+footer { gap: 12px; padding: 22px 0 32px; color: var(--quiet); font-size: 13px }
+footer a { padding: 12px 0 }
+@media (max-width: 930px) {
+  .experiment { grid-template-columns: minmax(0, 1fr) 295px }
+  .figure { padding-right: 20px }
+  .inspector { padding-inline: 20px }
+  #drawing { width: 170px; margin-right: 0 }
+  #legend { font-size: 13px; gap: 9px 18px }
+}
+@media (max-width: 740px) {
+  .wrap { width: auto; margin-inline: 20px }
+  .mast { height: 62px }
+  .brand { font-size: 18px; gap: 8px }
+  .brand img { width: 30px; height: 30px }
+  .utility { gap: 8px }
+  nav { flex-wrap: wrap; gap: 0 18px; padding: 4px 0 }
+  nav button { font-size: 14px; min-height: 44px }
+  nav button::after { bottom: 2px; height: 3px }
+  #drawing { display: none }
+  .intro { padding: 24px 0 20px }
+  #question { font-size: 15px; margin-top: 8px }
+  .experiment { display: flex; flex-direction: column }
+  .inspector { display: contents }
+  .control { order: -1; padding: 12px 0 10px }
+  #groupRow { margin-top: 5px }
+  .figure { width: 100%; padding: 15px 0 }
+  #plot { height: 206px }
+  #legend { padding-top: 12px }
+  .axis { font-size: 12px }
+  #results { border-top: 1px solid var(--divider); padding-top: 13px }
+  #headline { margin: 0 0 3px; font-size: 38px }
+  #finding { margin: 6px 0 0 }
+  #reset { margin-bottom: 6px }
+  .notes { grid-template-columns: 1fr; gap: 14px }
+  footer { flex-direction: column; align-items: flex-start; gap: 2px }
+  td, th { padding: 6px; font-size: 13px }
+}
+@media (max-width: 360px) {
+  .utility { gap: 3px; font-size: 13px }
+  .brand { font-size: 16px }
+  nav { gap: 0 14px }
+  nav button { font-size: 13px }
+  h1 { font-size: 29px }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav button::after { transition: none }
+}
+#plot.categorical { cursor: auto }
+.symbol::before { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--title); background: var(--accent) }
+.symbol + .symbol::before { border: 2px solid var(--reference); border-radius: 0; background: var(--paper) }

@@ -144,3 +144,29 @@ def test_cli_rejects_duplicates_without_repeating_input(tmp_path):
         [sys.executable, "-m", "plate_metrology_eval", str(ledger)], capture_output=True, text=True
     )
     assert p.returncode == 2 and "discarded" not in p.stderr and not p.stdout
+
+
+def test_paired_sign_flips_and_family_correction():
+    from plate_metrology_eval import paired_contrasts
+
+    ref = dict.fromkeys("abcdef", 10)
+    clusters = dict(zip(ref, "aabbcc", strict=True))
+    methods = {"same": ref, "better": dict.fromkeys(ref, 6)}
+    out = paired_contrasts(ref, methods, clusters)
+    assert out["better"].difference.value == -4
+    assert out["better"].p_value == 2 / 8
+    assert out["better"].p_holm == 0.5
+    assert out["same"].p_holm == 1
+    with pytest.raises(ValueError):
+        paired_contrasts(ref, {"incomplete": {"a": 2}}, clusters)
+
+
+def test_monte_carlo_correction_and_reproducibility():
+    from plate_metrology_eval import paired_contrasts
+
+    ref = {str(i): i for i in range(16)}
+    groups = {k: k for k in ref}
+    methods = {"test": dict.fromkeys(ref, 0)}
+    out = paired_contrasts(ref, methods, groups, draws=100)
+    assert out == paired_contrasts(ref, methods, groups, draws=100)
+    assert out["test"].p_value >= 1 / 101
