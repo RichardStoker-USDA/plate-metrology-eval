@@ -1,0 +1,6 @@
+[
+  {"key":"A1","cluster":"A","truth":{"grams":150,"kcal":240},"estimate":{"grams":145,"kcal":225}},
+  {"key":"A2","cluster":"A","truth":{"grams":150,"kcal":240},"estimate":{"grams":158,"kcal":252}},
+  {"key":"B1","cluster":"B","truth":{"grams":250,"kcal":310},"fallback":{"grams":200,"kcal":280}},
+  {"key":"C1","cluster":"C","truth":{"grams":100,"kcal":180},"estimate":{"grams":111,"kcal":192}}
+]
