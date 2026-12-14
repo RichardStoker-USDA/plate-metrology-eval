@@ -10,10 +10,15 @@ DATA = json.loads((ROOT / "series.json").read_text())
 
 
 def test_measurements_are_reproducible_from_examples():
+    worked = DATA["worked_example"]
+    assert worked["attempts"] == 4
+    assert worked["clusters"] == 3
+    assert worked["accepted_n"] == 3
+    assert worked["accepted_only"]["mae_g"] == pytest.approx(8.0)
+    assert worked["all_attempts"]["mae_g"] == pytest.approx(18.5)
     assert DATA["transfer"][0] == [0, 4, 4]
     assert DATA["transfer"][35][1] == pytest.approx(42.831, abs=0.01)
     assert DATA["lids"]["0"][8][1] == pytest.approx(100 * (1 - 0.05 ** (1 / 60)))
-    assert DATA["screening"][98][3:] == [170, 98, 9702, 30]
     assert DATA["intervals"]["Bowl"][40] == [90, 80, 90, 48]
     assert DATA["intervals"]["Plate"][40][-1] == 56
     for method in DATA["capture"].values():
@@ -27,17 +32,18 @@ class Page(HTMLParser):
         super().__init__()
         self.assets = set()
         self.names = set()
-        self.buttons = set()
+        self.tags = set()
         self.csp = ""
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self.tags.add(tag)
         assert not any(k.startswith("on") or k == "style" for k in a)
+        if tag == "input":
+            assert a.get("type") != "range", "No toy range sliders in the evaluation specification"
         if "id" in a:
             assert a["id"] not in self.names
             self.names.add(a["id"])
-        if "data-mode" in a:
-            self.buttons.add(a["data-mode"])
         if a.get("http-equiv") == "Content-Security-Policy":
             self.csp = a["content"]
         for k in ("href", "src"):
@@ -50,7 +56,8 @@ def test_site_is_self_contained():
     page.feed((ROOT / "index.html").read_text())
     assert page.assets == {"plate.svg", "instrument.css", "instrument.js", "series.json"}
     assert all((ROOT / p).is_file() for p in page.assets)
-    assert page.buttons == set(DATA)
+    for fig_id in ("fig-transfer", "fig-lids", "fig-intervals", "fig-capture", "worked-rows"):
+        assert fig_id in page.names
     for directive in (
         "default-src 'none'",
         "connect-src 'self'",
@@ -60,7 +67,7 @@ def test_site_is_self_contained():
         assert directive in page.csp
     assert "unsafe-" not in page.csp
     js = (ROOT / "instrument.js").read_text()
-    assert set(re.findall(r'(?:put|el)\("([\w-]+)"', js)) <= page.names
+    assert set(re.findall(r'el\("([\w-]+)"\)', js)) <= page.names
     assert (ROOT / ".nojekyll").is_file()
 
 

@@ -1,6 +1,6 @@
 # Plate Metrology Eval
 
-How much does a portion estimate miss by, and which meals did the system decline to measure? This package reports both answers from one ledger. The static [instrument](docs/index.html) explores five ways a benchmark can mislead. All examples are synthetic.
+How much does a portion estimate miss by, and which meals did the system decline to measure? This package reports both answers from one ledger. The static [specification and analytical reference](docs/index.html) documents the statistical estimands, worked ledger outputs, and verification curves.
 
 ## Score a ledger
 
@@ -49,8 +49,6 @@ expanded = set_f1(["rice bowl"], ["rice", "beans"],
 
 These are mapping notes. This repository redistributes no source images or records and reports no dataset scores. Check the terms for each release before obtaining data. The [roadmap](ROADMAP.md) lists planned importers and their acceptance tests.
 
-## Inspect the instrument
+## Static specification & analytical reference
 
-Serve `docs/` with a static HTTP server. GitHub Pages can publish the directory directly. Run `pixi run python scripts/build_pages.py` to regenerate the synthetic curves. The `pages` task checks them against the source and validates the site. To stage the exact static files, pass `--check --output` with an empty destination directory to the builder.
-
-The design follows a **measurement bench**. A researcher picks one failure mode, moves one control and reads the changed denominator or error next to the plot. A gold marker links the control to the selected measurement. Line patterns and text carry the distinction in both themes. The method, underlying values and download stay with the figure. On a phone the control precedes the plot so the comparison stays within reach.
+Serve `docs/` with a static HTTP server. GitHub Pages can publish the directory directly. Run `pixi run python scripts/build_pages.py` to regenerate the verified worked-ledger summary and analytical reference curves in `docs/series.json`. The `pages` task checks them against the source and validates the site. To stage the exact static files, pass `--check --output` with an empty destination directory to the builder.

@@ -1,4 +1,4 @@
-"""Generate every plotted series from deterministic, synthetic observations."""
+"""Generate deterministic analytical curves and worked ledger outputs for docs/."""
 
 import argparse
 import json
@@ -7,16 +7,63 @@ from math import cos, radians
 from pathlib import Path
 from statistics import fmean
 
-from plate_metrology_eval import Attempt, Observation, Portion, mondrian, opaque_upper, score
+from plate_metrology_eval import (
+    Attempt,
+    Observation,
+    Portion,
+    mondrian,
+    opaque_upper,
+    score,
+)
+from plate_metrology_eval.__main__ import read_row
 from plate_metrology_eval.physics import vertical_height
 
-SITE = Path(__file__).resolve().parents[1] / "docs"
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "docs"
 ASSETS = {"index.html", "instrument.css", "instrument.js", "series.json", "plate.svg", ".nojekyll"}
 
 
+def worked_example():
+    raw = json.loads((ROOT / "examples" / "attempts.json").read_text(encoding="utf-8"))
+    attempts = [read_row(row) for row in raw]
+    result = score(attempts, draws=1000, seed=41)
+    return {
+        "source": "examples/attempts.json",
+        "attempts": result.attempts,
+        "clusters": len({a.cluster for a in attempts}),
+        "accepted_n": result.accepted,
+        "coverage": round(result.accepted / result.attempts, 4),
+        "accepted_only": {
+            "mae_g": round(result.accepted_only.mae_g.value, 4),
+            "mae_g_ci": [
+                round(result.accepted_only.mae_g.lower, 4)
+                if result.accepted_only.mae_g.lower is not None
+                else None,
+                round(result.accepted_only.mae_g.upper, 4)
+                if result.accepted_only.mae_g.upper is not None
+                else None,
+            ],
+            "bias_g": round(result.accepted_only.bias_g.value, 4),
+            "mae_kcal": round(result.accepted_only.mae_kcal.value, 4),
+        },
+        "all_attempts": {
+            "mae_g": round(result.all_attempts.mae_g.value, 4),
+            "mae_g_ci": [
+                round(result.all_attempts.mae_g.lower, 4)
+                if result.all_attempts.mae_g.lower is not None
+                else None,
+                round(result.all_attempts.mae_g.upper, 4)
+                if result.all_attempts.mae_g.upper is not None
+                else None,
+            ],
+            "bias_g": round(result.all_attempts.bias_g.value, 4),
+            "mae_kcal": round(result.all_attempts.mae_kcal.value, 4),
+        },
+    }
+
+
 def transfer():
-    # 48 columns, density 1 g/mL, footprint 100 cm². The same signed
-    # measurement perturbation is applied after each geometric conversion.
+    # 48 columns, density 1 g/mL, footprint 100 cm^2; deterministic geometric projection check.
     rows = []
     for tilt in range(56):
         hand = []
@@ -41,23 +88,11 @@ def lids():
     }
 
 
-def screening():
-    rows = []
-    for empty in range(100):
-        # Each percentage point corresponds to 100 scenes in a set of 10,000.
-        tp, fp, tn = 85 * (100 - empty), empty, 99 * empty
-        rows.append(
-            [empty, round(100 * tp / (tp + fp), 6), (tp + tn) / 100, tp, fp, tn, 15 * (100 - empty)]
-        )
-    return rows
-
-
 def intervals():
     groups = {"Plate": 1, "Bowl": 2}
     cal = []
     test = []
     for group, scale in groups.items():
-        # Permute distinct modular sequences. Test bowls add a deliberate 6 g shift.
         for i in range(99):
             error = scale * ((37 * i) % 99 + 1) / 4
             cal.append(Observation(f"{group}-c{i}", group, 200, 200 + error))
@@ -81,7 +116,6 @@ def capture():
         ("Sweep", 16, 95, 9),
         ("Depth", 5, 75, 7),
     ]:
-        # Equal reference portions isolate the effect of the fallback policy.
         rows = []
         for penalty in range(0, 121, 5):
             attempts = [
@@ -102,9 +136,9 @@ def capture():
 
 def dataset():
     return {
+        "worked_example": worked_example(),
         "transfer": transfer(),
         "lids": lids(),
-        "screening": screening(),
         "intervals": intervals(),
         "capture": capture(),
     }
@@ -118,7 +152,7 @@ def main():
     body = json.dumps(dataset(), allow_nan=False, separators=(",", ":")) + "\n"
     if args.check:
         if (SITE / "series.json").read_text() != body:
-            parser.error("series.json differs from the synthetic reference calculation")
+            parser.error("series.json differs from the reference calculation")
     else:
         (SITE / "series.json").write_text(body)
     if {p.name for p in SITE.iterdir()} != ASSETS or any(
@@ -131,7 +165,7 @@ def main():
             parser.error("choose an empty output directory")
         for name in sorted(ASSETS):
             shutil.copyfile(SITE / name, args.output / name)
-    print(f"Verified {len(ASSETS)} static files and five synthetic experiments.")
+    print(f"Verified {len(ASSETS)} static files and analytical reference report.")
 
 
 if __name__ == "__main__":

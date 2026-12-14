@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Five synthetic experiments in camera geometry, abstention and uncertainty for meal measurement.">
-  <title>Plate Metrology · Portion evaluation</title>
+  <meta name="description" content="Statistical evaluation protocol and deterministic reference suite for dietary portion estimation, abstention accounting, and uncertainty calibration.">
+  <title>Plate Metrology Eval · Statistical Specification &amp; Reference</title>
   <link rel="icon" href="plate.svg">
   <link rel="stylesheet" href="instrument.css">
   <script defer src="instrument.js"></script>
@@ -14,69 +14,196 @@
 <body>
 <header>
   <div class="wrap mast">
-    <div class="brand"><img src="plate.svg" width="38" height="38" alt="">Plate Metrology</div>
-    <div class="utility">
-      <a href="#method" id="methodLink">Method</a>
-      <button id="theme" aria-label="Use dark theme" title="Use dark theme">
+    <div class="brand">
+      <img src="plate.svg" width="34" height="34" alt="">
+      <span>Plate Metrology Eval</span>
+    </div>
+    <nav class="utility" aria-label="Sections">
+      <a href="#worked-ledger">Worked Ledger</a>
+      <a href="#estimands">Estimands</a>
+      <a href="#analytical-figures">Analytical Curves</a>
+      <a href="#schemas">Schemas</a>
+      <button id="theme" type="button" aria-label="Use dark theme" title="Use dark theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path id="moon" d="M20 15.6A9 9 0 0 1 8.4 4a9 9 0 1 0 11.6 11.6Z"/><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g></svg>
       </button>
-    </div>
+    </nav>
   </div>
 </header>
+
 <main class="wrap">
-  <nav aria-label="Experiments">
-    <button data-mode="transfer" aria-pressed="true">Camera tilt</button>
-    <button data-mode="lids" aria-pressed="false">Opaque lids</button>
-    <button data-mode="screening" aria-pressed="false">Empty tables</button>
-    <button data-mode="intervals" aria-pressed="false">Calibration</button>
-    <button data-mode="capture" aria-pressed="false">Capture cost</button>
-  </nav>
-  <p id="loading" role="status">Loading synthetic measurements…</p>
-  <noscript>Enable JavaScript to explore the curves or open the <a href="series.json">synthetic data</a>.</noscript>
-  <article hidden id="bench">
-    <div class="intro">
-      <div>
-        <p class="kicker" id="context"></p>
-        <h1 id="heading"></h1>
-        <p id="question"></p>
-      </div>
-      <svg id="drawing" viewBox="0 0 230 114" aria-hidden="true"></svg>
+  <section class="hero" aria-labelledby="page-title">
+    <p class="kicker">USDA-ARS WHNRC · Dietary Portion Evaluation Package</p>
+    <h1 id="page-title">Dual-denominator portion accuracy, abstention accounting, and uncertainty calibration</h1>
+    <p class="lede">
+      <code>plate-metrology-eval</code> scores dietary portion estimation systems from a single immutable ledger.
+      Every run reports both accepted-only error and all-attempt error under a prespecified fallback policy,
+      with cluster-level resampling, Holm family-wise contrasts, group-conditional conformal coverage, and exact binomial refusal bounds.
+    </p>
+    <pre class="cmd"><code>pixi install --locked
+pixi run --locked python -m plate_metrology_eval examples/attempts.json
+pixi run --locked check</code></pre>
+  </section>
+
+  <section id="worked-ledger" class="section" aria-labelledby="worked-heading">
+    <h2 id="worked-heading">Worked reference ledger (<code>examples/attempts.json</code>)</h2>
+    <p class="section-intro">
+      Four capture attempts grouped into three independent clusters (<code>A</code>, <code>B</code>, <code>C</code>).
+      Attempt <code>B1</code> abstains and receives a prespecified fallback (200 g vs. 250 g reference).
+      Reporting only accepted attempts hides the abstention penalty; this library emits both denominators from one pass.
+    </p>
+    <div tabindex="0" role="region" aria-labelledby="worked-table-caption" class="table-wrapper">
+      <table class="data-table">
+        <caption id="worked-table-caption">Deterministic ledger output computed by <code>plate_metrology_eval.score(seed=41, draws=1000)</code></caption>
+        <thead>
+          <tr>
+            <th scope="col">Denominator</th>
+            <th scope="col">Attempts (n)</th>
+            <th scope="col">MAE (g)</th>
+            <th scope="col">95% Cluster CI (g)</th>
+            <th scope="col">Bias (g)</th>
+            <th scope="col">MAE (kcal)</th>
+          </tr>
+        </thead>
+        <tbody id="worked-rows">
+          <tr>
+            <th scope="row">Accepted only</th>
+            <td data-label="Attempts (n)">3 / 4 (75.0%)</td>
+            <td data-label="MAE (g)">8.00</td>
+            <td data-label="95% Cluster CI (g)">[6.50, 11.00]</td>
+            <td data-label="Bias (g)">+4.67</td>
+            <td data-label="MAE (kcal)">13.00</td>
+          </tr>
+          <tr>
+            <th scope="row">All attempts (with fallback)</th>
+            <td data-label="Attempts (n)">4 / 4 (100.0%)</td>
+            <td data-label="MAE (g)">18.50</td>
+            <td data-label="95% Cluster CI (g)">[6.50, 50.00]</td>
+            <td data-label="Bias (g)">-9.00</td>
+            <td data-label="MAE (kcal)">17.25</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="experiment">
-      <div class="figure">
-        <div class="axis" id="vertical"></div>
-        <svg id="plot" role="img" aria-labelledby="plotTitle plotDesc"></svg>
-        <div id="horizontal" class="axis"></div>
-        <div id="legend"></div>
-      </div>
-      <div class="inspector">
-        <div class="control">
-          <div class="between"><label for="dial" id="dialLabel"></label><output id="reading" for="dial"></output></div>
-          <input type="range" id="dial">
-          <div class="between ends"><span id="min"></span><span id="max"></span></div>
-          <div id="groupRow" hidden><label for="group" id="groupLabel"></label><select id="group"></select></div>
-        </div>
-        <div id="results" aria-live="polite" aria-atomic="true">
-          <div id="headline"></div>
-          <div id="metric"></div>
-          <p id="finding"></p>
-        </div>
-        <button id="reset">Reset experiment</button>
-      </div>
+  </section>
+
+  <section id="estimands" class="section" aria-labelledby="estimands-heading">
+    <h2 id="estimands-heading">Formal statistical estimands and contracts</h2>
+    <div class="spec-grid">
+      <article class="spec-block">
+        <h3>1. Dual-denominator cluster bootstrap</h3>
+        <p>
+          Resamples observed independent clusters (dish, meal, or participant) with replacement and retains every attempt within drawn clusters.
+          Prevents multi-view frames of a single plate from artificially tightening confidence intervals.
+        </p>
+      </article>
+      <article class="spec-block">
+        <h3>2. Holm paired cluster sign-flip contrasts</h3>
+        <p>
+          <code>paired_contrasts(baseline, methods, clusters)</code> aligns losses on identical attempt keys, computes exact sign-flip two-sided p-values
+          up to 14 clusters (seeded Monte Carlo with plus-one correction above 14), and applies Holm step-down family adjustment.
+        </p>
+      </article>
+      <article class="spec-block">
+        <h3>3. Mondrian split conformal intervals</h3>
+        <p>
+          <code>mondrian(calibration, test, target=0.9)</code> takes per-group residual rank
+          <code>ceil((n + 1) * target)</code> without clipping. New or under-populated groups emit explicit unbounded intervals (<code>null</code> width) rather than false precision.
+        </p>
+      </article>
+      <article class="spec-block">
+        <h3>4. Opaque-container exact binomial bound</h3>
+        <p>
+          <code>opaque_upper(k, n)</code> computes the Clopper-Pearson one-sided 95% upper confidence limit on false accepts over independent opaque trials.
+          Zero false accepts in 59 trials still implies an upper bound near 4.95%.
+        </p>
+      </article>
+      <article class="spec-block">
+        <h3>5. Composite set F1 &amp; 4/4/9 panel physics</h3>
+        <p>
+          <code>set_f1</code> reports both literal and recursively expanded ingredient sets under a frozen recipe map.
+          <code>physics.check_panel</code> flags macro mass exceeding serving weight or Atwater 4/4/9 energy inconsistencies beyond explicit rounding tolerances.
+        </p>
+      </article>
     </div>
-    <details id="method">
-      <summary>How this works</summary>
-      <div class="notes"><p id="explain"></p><p id="caution"></p></div>
-    </details>
-    <details id="table">
-      <summary>Measurements</summary>
-      <div class="scroll" tabindex="0" role="region" aria-label="Synthetic values"><table><caption id="caption"></caption><thead></thead><tbody></tbody></table></div>
-    </details>
-    <footer>
-      <p>Synthetic examples only. No field measurements.</p>
-      <a href="series.json" download="series.json">Download all data ↓</a>
-    </footer>
-  </article>
+  </section>
+
+  <section id="analytical-figures" class="section" aria-labelledby="figures-heading">
+    <h2 id="figures-heading">Analytical verification curves</h2>
+    <p class="section-intro">
+      Static analytical reference plots verified directly from <code>scripts/build_pages.py</code> and stored in <a href="series.json">series.json</a>.
+      These curves verify the geometric, binomial, conformal, and abstention properties of the evaluator itself; no empirical study scores are claimed here.
+    </p>
+    <div class="figure-grid">
+      <figure class="plot-card">
+        <figcaption><strong>A. Oblique camera projection bias</strong><span>Mean absolute error vs. camera tilt (0 to 55 deg) with and without cos(theta) vertical height correction.</span></figcaption>
+        <svg id="fig-transfer" viewBox="0 0 460 220" role="img" aria-label="Line chart comparing uncorrected ray-length error versus cosine-corrected vertical height error across camera tilt angles from 0 to 55 degrees."></svg>
+      </figure>
+      <figure class="plot-card">
+        <figcaption><strong>B. Opaque-lid 95% exact binomial upper bound</strong><span>One-sided Clopper-Pearson upper false-accept limit vs. independent opaque trials (k = 0, 1, 2).</span></figcaption>
+        <svg id="fig-lids" viewBox="0 0 460 220" role="img" aria-label="Line chart of Clopper-Pearson 95 percent upper bound on false-accept rate versus sample size from 20 to 300 trials for k equal to 0, 1, and 2 false accepts."></svg>
+      </figure>
+      <figure class="plot-card">
+        <figcaption><strong>C. Mondrian coverage under bowl distribution shift</strong><span>Empirical coverage vs. interval width across target levels (50% to 99%) for plates and shifted bowls (+6 g shift).</span></figcaption>
+        <svg id="fig-intervals" viewBox="0 0 460 220" role="img" aria-label="Line chart of empirical coverage versus mean interval width for plate and shifted bowl groups under Mondrian split conformal calibration."></svg>
+      </figure>
+      <figure class="plot-card">
+        <figcaption><strong>D. Abstention fallback impact on all-attempt MAE</strong><span>All-attempt MAE vs. fallback error (0 to 120 g) across capture policies with 60% to 95% acceptance rates.</span></figcaption>
+        <svg id="fig-capture" viewBox="0 0 460 220" role="img" aria-label="Line chart comparing all-attempt MAE across fallback penalties from 0 to 120 grams for single photo, depth, two-view, and sweep acceptance rates."></svg>
+      </figure>
+    </div>
+    <noscript><p class="noscript-note">Enable JavaScript to render the analytical SVG figures, or inspect the raw verified values in <a href="series.json">series.json</a>.</p></noscript>
+  </section>
+
+  <section id="schemas" class="section" aria-labelledby="schemas-heading">
+    <h2 id="schemas-heading">Public reference dataset schema mappings</h2>
+    <p class="section-intro">
+      Mapping rules for external dietary benchmarks. This package redistributes no source images or participant records; researchers fetch datasets under their upstream licenses and map them into the immutable ledger format.
+    </p>
+    <div tabindex="0" role="region" aria-labelledby="schema-table-caption" class="table-wrapper">
+      <table class="data-table">
+        <caption id="schema-table-caption">Independent evaluation units and denominator preservation rules across five public benchmarks</caption>
+        <thead>
+          <tr>
+            <th scope="col">Dataset</th>
+            <th scope="col">Independent Unit</th>
+            <th scope="col">Required Preservation Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Nutrition5k</th>
+            <td data-label="Independent Unit">Dish ID</td>
+            <td data-label="Required Preservation Rule">Separate dish totals from repeating ingredient rows; group camera views into one cluster before resampling.</td>
+          </tr>
+          <tr>
+            <th scope="row">Food Portion Benchmark</th>
+            <td data-label="Independent Unit">Annotated food occurrence</td>
+            <td data-label="Required Preservation Rule">Match detection and weight prior to scene aggregation; retain missed items in the all-attempt denominator.</td>
+          </tr>
+          <tr>
+            <th scope="row">NutritionVerse-Real</th>
+            <td data-label="Independent Unit">Dish across views</td>
+            <td data-label="Required Preservation Rule">Keep all camera angles of a dish in one split and retain per-component reference weights where present.</td>
+          </tr>
+          <tr>
+            <th scope="row">LeFood-Set</th>
+            <td data-label="Independent Unit">Tray leftover record</td>
+            <td data-label="Required Preservation Rule">Separate ordinal observer visual estimates from weighed leftovers; never treat an ordinal grade as grams.</td>
+          </tr>
+          <tr>
+            <th scope="row">SimpleFood45</th>
+            <td data-label="Independent Unit">Food item across poses</td>
+            <td data-label="Required Preservation Rule">Track volume (mL) and mass (g) separately; apply explicit density conversion with provenance.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
+
+<footer class="wrap foot">
+  <p>Deterministic analytical reference for <code>plate-metrology-eval</code>. No field or participant records are distributed here.</p>
+  <a href="series.json" download="series.json">Download verified JSON (series.json)</a>
+</footer>
 </body>
 </html>
